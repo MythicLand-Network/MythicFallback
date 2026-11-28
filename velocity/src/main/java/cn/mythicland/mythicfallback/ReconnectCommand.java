@@ -6,9 +6,11 @@ import com.velocitypowered.api.command.SimpleCommand;
 import com.velocitypowered.api.proxy.Player;
 import com.velocitypowered.api.proxy.ProxyServer;
 import com.velocitypowered.api.proxy.server.RegisteredServer;
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 
@@ -24,16 +26,23 @@ public final class ReconnectCommand implements SimpleCommand {
         this.reload = reload;
         this.routes = new CommandRouter<CommandSource>()
                 .route("send", 3, source -> source.hasPermission("mythicfallback.admin"), this::send)
-                .route("reload", 0, source -> source.hasPermission("mythicfallback.admin"), (source, args) -> this.reload(source))
-                .route("accept", 1, source -> source instanceof Player, (source, args) -> this.reconnect.accept((Player) source, args[1]))
-                .route("reject", 1, source -> source instanceof Player, (source, args) -> this.reconnect.reject((Player) source, args[1]));
+                .route("reload", 0, source -> source.hasPermission("mythicfallback.admin"),
+                        (source, args) -> this.reload(source)
+                )
+                .route("accept", 1, source -> source instanceof Player,
+                        (source, args) -> this.reconnect.accept((Player) source, args[1])
+                )
+                .route("reject", 1, source -> source instanceof Player,
+                        (source, args) -> this.reconnect.reject((Player) source, args[1])
+                );
     }
 
     @Override
     public void execute(Invocation invocation) {
         if (this.routes.execute(invocation.source(), invocation.arguments())) return;
         String[] arguments = invocation.arguments();
-        if (arguments.length > 0 && (arguments[0].equalsIgnoreCase("accept") || arguments[0].equalsIgnoreCase("reject"))) return;
+        if (arguments.length > 0 &&
+                (arguments[0].equalsIgnoreCase("accept") || arguments[0].equalsIgnoreCase("reject"))) return;
         CommandSource source = invocation.source();
         if (!source.hasPermission("mythicfallback.admin")) {
             source.sendMessage(Component.text("你没有权限使用这个命令。", NamedTextColor.RED));
@@ -41,8 +50,12 @@ public final class ReconnectCommand implements SimpleCommand {
         }
         String label = invocation.alias();
         if (label == null || label.isBlank()) label = "mythicfallback";
-        source.sendMessage(Component.text("用法: /" + label + " send player <玩家名> <目标服务器>", NamedTextColor.RED));
-        source.sendMessage(Component.text("用法: /" + label + " send server <来源服务器> <目标服务器>", NamedTextColor.RED));
+        source.sendMessage(
+                Component.text("用法: /" + label + " send player <玩家名> <目标服务器>", NamedTextColor.RED)
+        );
+        source.sendMessage(
+                Component.text("用法: /" + label + " send server <来源服务器> <目标服务器>", NamedTextColor.RED)
+        );
         source.sendMessage(Component.text("用法: /" + label + " reload", NamedTextColor.RED));
     }
 
@@ -57,9 +70,11 @@ public final class ReconnectCommand implements SimpleCommand {
             return filter(this.proxy.getAllPlayers().stream().map(Player::getUsername).toList(), arguments[2]);
         }
         if ((arguments.length == 3 && arguments[1].equalsIgnoreCase("server"))
-                || (arguments.length == 4 && (arguments[1].equalsIgnoreCase("player") || arguments[1].equalsIgnoreCase("server")))) {
+                || (arguments.length == 4 &&
+                (arguments[1].equalsIgnoreCase("player") || arguments[1].equalsIgnoreCase("server")))) {
             return filter(this.proxy.getAllServers().stream().map(server -> server.getServerInfo().getName()).toList(),
-                    arguments[arguments.length - 1]);
+                    arguments[arguments.length - 1]
+            );
         }
         return List.of();
     }
@@ -72,7 +87,9 @@ public final class ReconnectCommand implements SimpleCommand {
 
     private void send(CommandSource source, String[] arguments) {
         if (!arguments[1].equalsIgnoreCase("player") && !arguments[1].equalsIgnoreCase("server")) {
-            source.sendMessage(Component.text("用法: /mfb send <player|server> <名称> <目标服务器>", NamedTextColor.RED));
+            source.sendMessage(
+                    Component.text("用法: /mfb send <player|server> <名称> <目标服务器>", NamedTextColor.RED)
+            );
             return;
         }
         RegisteredServer target = this.proxy.getServer(arguments[3]).orElse(null);

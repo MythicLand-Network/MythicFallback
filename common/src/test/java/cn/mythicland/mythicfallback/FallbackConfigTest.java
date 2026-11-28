@@ -56,10 +56,14 @@ class FallbackConfigTest {
     @Test
     void rejectsEmptyOrDuplicateDestinations() {
         assertThrows(IllegalArgumentException.class,
-                () -> new FallbackConfig(List.of(), List.of(), new FallbackConfig.Reconnect(true, 5, 10)));
-        assertThrows(IllegalArgumentException.class,
+                () -> new FallbackConfig(List.of(), List.of(), new FallbackConfig.Reconnect(true, 5, 10))
+        );
+        assertThrows(
+                IllegalArgumentException.class,
                 () -> new FallbackConfig(List.of("Lobby", "lobby"), List.of(),
-                        new FallbackConfig.Reconnect(true, 5, 10)));
+                        new FallbackConfig.Reconnect(true, 5, 10)
+                )
+        );
         assertThrows(IllegalArgumentException.class, () -> new FallbackConfig.Reconnect(true, 0, 10));
         assertThrows(IllegalArgumentException.class, () -> new FallbackConfig.Reconnect(true, 5, 0));
     }

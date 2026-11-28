@@ -41,7 +41,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 class ReconnectServiceTest {
-    @TempDir Path directory;
+    @TempDir
+    Path directory;
     private final ProxyServer proxy = mock(ProxyServer.class);
     private final Scheduler scheduler = mock(Scheduler.class);
     private final Player player = mock(Player.class);
@@ -51,7 +52,8 @@ class ReconnectServiceTest {
     private final List<Runnable> scheduled = new ArrayList<>();
     private final ConnectionRequestBuilder connection = mock(ConnectionRequestBuilder.class);
     private final FallbackConfig config = new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-            new FallbackConfig.Reconnect(true, 5, 10));
+            new FallbackConfig.Reconnect(true, 5, 10)
+    );
     private final ReconnectService service = new ReconnectService(this.proxy, this, this.config);
     private ServerConnection current;
 
@@ -64,19 +66,21 @@ class ReconnectServiceTest {
         when(this.player.createConnectionRequest(this.game)).thenReturn(this.connection);
         when(this.proxy.getScheduler()).thenReturn(this.scheduler);
         when(this.scheduler.buildTask(eq(this), any(Runnable.class))).thenAnswer(call -> {
-            this.scheduled.add(call.getArgument(1));
-            Scheduler.TaskBuilder builder = mock(Scheduler.TaskBuilder.class, RETURNS_SELF);
-            when(builder.schedule()).thenReturn(mock(ScheduledTask.class));
-            return builder;
-        });
+                    this.scheduled.add(call.getArgument(1));
+                    Scheduler.TaskBuilder builder = mock(Scheduler.TaskBuilder.class, RETURNS_SELF);
+                    when(builder.schedule()).thenReturn(mock(ScheduledTask.class));
+                    return builder;
+                }
+        );
         when(this.game.ping()).thenAnswer(call -> CompletableFuture.completedFuture(mock(ServerPing.class)));
         when(this.connection.connect()).thenAnswer(call -> {
-            ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
-            this.service.onPreConnect(event);
-            this.service.onPreConnectResult(event);
-            assertTrue(event.getResult().isAllowed());
-            return CompletableFuture.completedFuture(result(ConnectionRequestBuilder.Status.SUCCESS));
-        });
+                    ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
+                    this.service.onPreConnect(event);
+                    this.service.onPreConnectResult(event);
+                    assertTrue(event.getResult().isAllowed());
+                    return CompletableFuture.completedFuture(result(ConnectionRequestBuilder.Status.SUCCESS));
+                }
+        );
     }
 
     @Test
@@ -86,11 +90,18 @@ class ReconnectServiceTest {
         SimpleCommand.Invocation invocation = mock(SimpleCommand.Invocation.class);
         when(invocation.source()).thenReturn(admin);
         when(invocation.alias()).thenReturn("mfb");
-        ReconnectCommand command = new ReconnectCommand(this.proxy, this.service, () -> {});
+        ReconnectCommand command = new ReconnectCommand(
+                this.proxy,
+                this.service,
+                () -> {
+                }
+        );
         when(invocation.arguments()).thenReturn(new String[0]);
         command.execute(invocation);
         verify(admin).sendMessage(Component.text("用法: /mfb send player <玩家名> <目标服务器>", NamedTextColor.RED));
-        verify(admin).sendMessage(Component.text("用法: /mfb send server <来源服务器> <目标服务器>", NamedTextColor.RED));
+        verify(admin).sendMessage(
+                Component.text("用法: /mfb send server <来源服务器> <目标服务器>", NamedTextColor.RED)
+        );
         verify(admin).sendMessage(Component.text("用法: /mfb reload", NamedTextColor.RED));
         assertEquals(List.of("reload", "send"), command.suggest(invocation));
         when(invocation.arguments()).thenReturn(new String[]{"send", ""});
@@ -113,10 +124,14 @@ class ReconnectServiceTest {
         this.service.start();
         assertEquals(1, this.scheduled.size());
         this.service.updateConfig(new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-                new FallbackConfig.Reconnect(true, 9, 10)));
+                        new FallbackConfig.Reconnect(true, 9, 10)
+        )
+        );
         assertEquals(2, this.scheduled.size());
         this.service.updateConfig(new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-                new FallbackConfig.Reconnect(false, 9, 10)));
+                        new FallbackConfig.Reconnect(false, 9, 10)
+        )
+        );
         assertEquals(2, this.scheduled.size());
         this.current = this.connectionTo(this.game);
         this.service.shutdown(this.player, this.game);
@@ -129,18 +144,23 @@ class ReconnectServiceTest {
     void reloadedSettingsApplyToNewRequestsWithoutCancellingThePendingOne() {
         ReconnectMessages original = ReconnectMessages.load(this.directory, this.getClass().getClassLoader());
         this.service.updateMessages(new ReconnectMessages(List.of("{seconds}", "{accept} {reject}"),
-                original.acceptText(), original.acceptHover(), original.rejectText(), original.rejectHover(),
-                original.connecting(), original.connected(), original.requestRejected(), original.reconnectRejected()));
+                        original.acceptText(), original.acceptHover(), original.rejectText(), original.rejectHover(),
+                        original.connecting(), original.connected(), original.requestRejected(), original.reconnectRejected()
+        )
+        );
         this.current = this.connectionTo(this.lobby);
         assertTrue(this.service.send(this.player, this.game));
         String token = this.button("reject").clickEvent().value().split(" ")[2];
         this.service.updateConfig(new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-                new FallbackConfig.Reconnect(true, 5, 25)));
+                        new FallbackConfig.Reconnect(true, 5, 25)
+        )
+        );
         assertTrue(this.service.reject(this.player, token));
         assertTrue(this.service.send(this.player, this.game));
         ArgumentCaptor<Component> messages = ArgumentCaptor.forClass(Component.class);
         verify(this.player, atLeastOnce()).sendMessage(messages.capture());
-        String text = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText().serialize(messages.getValue());
+        String text = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
+                .serialize(messages.getValue());
         assertTrue(text.contains("25"));
     }
 
@@ -155,7 +175,12 @@ class ReconnectServiceTest {
         SimpleCommand.Invocation invocation = mock(SimpleCommand.Invocation.class);
         when(invocation.source()).thenReturn(admin);
         when(invocation.arguments()).thenReturn(new String[]{"send", "player", "Alice", "ThePit"});
-        ReconnectCommand command = new ReconnectCommand(this.proxy, this.service, () -> {});
+        ReconnectCommand command = new ReconnectCommand(
+                this.proxy,
+                this.service,
+                () -> {
+                }
+        );
         command.execute(invocation);
         verify(this.player, never()).sendMessage(any(Component.class));
         when(admin.hasPermission("mythicfallback.admin")).thenReturn(true);
@@ -176,13 +201,14 @@ class ReconnectServiceTest {
         assertTrue(this.service.send(this.player, this.game));
         String token = this.button("accept").clickEvent().value().split(" ")[2];
         doAnswer(call -> {
-            ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
-            this.service.onPreConnect(event);
-            event.setResult(ServerPreConnectEvent.ServerResult.allowed(this.login));
-            this.service.onPreConnectResult(event);
-            assertSame(this.login, event.getResult().getServer().orElseThrow());
-            return CompletableFuture.completedFuture(result(ConnectionRequestBuilder.Status.SUCCESS));
-        }).when(this.connection).connect();
+                    ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
+                    this.service.onPreConnect(event);
+                    event.setResult(ServerPreConnectEvent.ServerResult.allowed(this.login));
+                    this.service.onPreConnectResult(event);
+                    assertSame(this.login, event.getResult().getServer().orElseThrow());
+                    return CompletableFuture.completedFuture(result(ConnectionRequestBuilder.Status.SUCCESS));
+                }
+        ).when(this.connection).connect();
         assertTrue(this.service.accept(this.player, token));
         this.service.poll();
         verify(this.player, times(1)).createConnectionRequest(this.game);
@@ -208,16 +234,24 @@ class ReconnectServiceTest {
         String oldToken = this.button("reject").clickEvent().value().split(" ")[2];
         Path file = this.directory.resolve("config.yml");
         String original = Files.readString(file);
-        Files.writeString(file, original.replace("[同意]", "[返回]")
-                .replace("正在连接到服务器...", "正在连接测试服务器")
-                .replace("已拒绝传送请求。", "管理员请求已取消")
-                .replace("连接失败, 已自动拒绝传送请求。", "回连请求已取消"));
+        Files.writeString(
+                file,
+                original.replace("[同意]", "[返回]")
+                        .replace("正在连接到服务器...", "正在连接测试服务器")
+                        .replace("已拒绝传送请求。", "管理员请求已取消")
+                        .replace("连接失败, 已自动拒绝传送请求。", "回连请求已取消")
+        );
         CommandSource admin = mock(CommandSource.class);
         SimpleCommand.Invocation invocation = mock(SimpleCommand.Invocation.class);
         when(invocation.source()).thenReturn(admin);
         when(invocation.arguments()).thenReturn(new String[]{"reload"});
-        ReconnectCommand command = new ReconnectCommand(this.proxy, this.service,
-                () -> this.service.updateMessages(ReconnectMessages.load(this.directory, this.getClass().getClassLoader())));
+        ReconnectCommand command = new ReconnectCommand(
+                this.proxy,
+                this.service,
+                () -> this.service.updateMessages(
+                        ReconnectMessages.load(this.directory, this.getClass().getClassLoader())
+                )
+        );
         command.execute(invocation);
         when(admin.hasPermission("mythicfallback.admin")).thenReturn(true);
         command.execute(invocation);
@@ -227,7 +261,8 @@ class ReconnectServiceTest {
         this.arrive();
         this.prompt();
         assertEquals(Component.text("[返回]", NamedTextColor.GREEN, TextDecoration.BOLD).content(),
-                ((net.kyori.adventure.text.TextComponent) this.button("accept")).content());
+                ((net.kyori.adventure.text.TextComponent) this.button("accept")).content()
+        );
         this.scheduled.getLast().run();
         verify(this.player).sendMessage(Component.text("正在连接测试服务器", NamedTextColor.GREEN));
         assertTrue(this.service.send(this.player, this.game));
@@ -243,8 +278,12 @@ class ReconnectServiceTest {
         this.arrive();
         this.prompt();
         verify(this.current).sendPluginMessage(
-                eq(com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier.from(TransferNotification.CHANNEL)),
-                org.mockito.ArgumentMatchers.<byte[]>argThat(data -> java.util.Arrays.equals(data, new byte[]{1})));
+                eq(com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier.from(
+                                TransferNotification.CHANNEL
+                )
+                ),
+                org.mockito.ArgumentMatchers.<byte[]>argThat(data -> java.util.Arrays.equals(data, new byte[]{1}))
+        );
         ClickEvent click = this.button();
         assertEquals(ClickEvent.Action.RUN_COMMAND, click.action());
         assertTrue(click.value().startsWith("/mythicfallback reject "));
@@ -265,7 +304,12 @@ class ReconnectServiceTest {
         SimpleCommand.Invocation invocation = mock(SimpleCommand.Invocation.class);
         when(invocation.source()).thenReturn(this.player);
         when(invocation.arguments()).thenReturn(new String[]{"accept", token});
-        ReconnectCommand command = new ReconnectCommand(this.proxy, this.service, () -> {});
+        ReconnectCommand command = new ReconnectCommand(
+                this.proxy,
+                this.service,
+                () -> {
+                }
+        );
         command.execute(invocation);
         command.execute(invocation);
         this.scheduled.getFirst().run();
@@ -279,11 +323,12 @@ class ReconnectServiceTest {
         String token = this.button("accept").clickEvent().value().split(" ")[2];
         CompletableFuture<ConnectionRequestBuilder.Result> pending = new CompletableFuture<>();
         doAnswer(call -> {
-            ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
-            this.service.onPreConnect(event);
-            this.service.onPreConnectResult(event);
-            return pending;
-        }).when(this.connection).connect();
+                    ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
+                    this.service.onPreConnect(event);
+                    this.service.onPreConnectResult(event);
+                    return pending;
+                }
+        ).when(this.connection).connect();
         assertTrue(this.service.accept(this.player, token));
         verify(this.player, never()).sendMessage(Component.text("连接成功!", NamedTextColor.GREEN));
         this.service.onConnected(new ServerConnectedEvent(this.player, this.game, this.lobby));
@@ -332,7 +377,12 @@ class ReconnectServiceTest {
         SimpleCommand.Invocation invocation = mock(SimpleCommand.Invocation.class);
         when(invocation.source()).thenReturn(this.player);
         when(invocation.arguments()).thenReturn(new String[]{"reject", oldToken});
-        new ReconnectCommand(this.proxy, this.service, () -> {}).execute(invocation);
+        new ReconnectCommand(
+                this.proxy,
+                this.service,
+                () -> {
+                }
+        ).execute(invocation);
         this.scheduled.getFirst().run();
         this.service.poll();
         verify(this.player, never()).createConnectionRequest(any());
@@ -398,13 +448,14 @@ class ReconnectServiceTest {
         this.arrive();
         this.prompt();
         doAnswer(call -> {
-            ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
-            this.service.onPreConnect(event);
-            event.setResult(ServerPreConnectEvent.ServerResult.allowed(this.login));
-            this.service.onPreConnectResult(event);
-            assertSame(this.login, event.getResult().getServer().orElseThrow());
-            return CompletableFuture.completedFuture(result(ConnectionRequestBuilder.Status.SUCCESS));
-        }).when(this.connection).connect();
+                    ServerPreConnectEvent event = new ServerPreConnectEvent(this.player, this.game);
+                    this.service.onPreConnect(event);
+                    event.setResult(ServerPreConnectEvent.ServerResult.allowed(this.login));
+                    this.service.onPreConnectResult(event);
+                    assertSame(this.login, event.getResult().getServer().orElseThrow());
+                    return CompletableFuture.completedFuture(result(ConnectionRequestBuilder.Status.SUCCESS));
+                }
+        ).when(this.connection).connect();
         this.scheduled.getFirst().run();
         this.service.poll();
         verify(this.player, times(1)).createConnectionRequest(any());
@@ -443,7 +494,12 @@ class ReconnectServiceTest {
         SimpleCommand.Invocation invocation = mock(SimpleCommand.Invocation.class);
         when(invocation.source()).thenReturn(this.player);
         when(invocation.arguments()).thenReturn(new String[]{"reject", token});
-        new ReconnectCommand(this.proxy, this.service, () -> {}).execute(invocation);
+        new ReconnectCommand(
+                this.proxy,
+                this.service,
+                () -> {
+                }
+        ).execute(invocation);
         verify(this.player).sendMessage(Component.text("已拒绝传送请求。", NamedTextColor.RED));
         this.scheduled.getLast().run();
         verify(this.player, times(2)).createConnectionRequest(this.game);
@@ -492,9 +548,13 @@ class ReconnectServiceTest {
 
     @Test
     void manualRequestsRetryEvenWhenAutomaticReconnectIsDisabled() {
-        ReconnectService disabled = new ReconnectService(this.proxy, this,
+        ReconnectService disabled = new ReconnectService(
+                this.proxy,
+                this,
                 new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-                        new FallbackConfig.Reconnect(false, 5, 10)));
+                        new FallbackConfig.Reconnect(false, 5, 10)
+                )
+        );
         disabled.updateMessages(ReconnectMessages.load(this.directory, this.getClass().getClassLoader()));
         this.current = this.connectionTo(this.lobby);
         assertTrue(disabled.send(this.player, this.game));
@@ -558,9 +618,13 @@ class ReconnectServiceTest {
         verify(other).sendMessage(any(Component.class));
         assertEquals(2, this.scheduled.size());
 
-        ReconnectService disabled = new ReconnectService(this.proxy, this,
+        ReconnectService disabled = new ReconnectService(
+                this.proxy,
+                this,
                 new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-                        new FallbackConfig.Reconnect(false, 5, 10)));
+                        new FallbackConfig.Reconnect(false, 5, 10)
+                )
+        );
         disabled.start();
         disabled.shutdown(this.player, this.game);
         disabled.fallback(this.player, this.lobby);
@@ -596,7 +660,8 @@ class ReconnectServiceTest {
         verify(this.player, atLeastOnce()).sendMessage(messages.capture());
         return messages.getValue().children().stream()
                 .filter(component -> component.clickEvent() != null
-                        && component.clickEvent().value().startsWith("/mythicfallback " + action + " "))
+                        && component.clickEvent().value().startsWith("/mythicfallback " + action + " ")
+                )
                 .findFirst().orElseThrow();
     }
 

@@ -30,14 +30,16 @@ class AdmissionQueueTest {
         when(proxy.getScheduler()).thenReturn(scheduler);
         ArrayDeque<Runnable> tasks = new ArrayDeque<>();
         when(scheduler.buildTask(eq(this), any(Runnable.class))).thenAnswer(call -> {
-            Runnable task = call.getArgument(1);
-            Scheduler.TaskBuilder builder = mock(Scheduler.TaskBuilder.class, RETURNS_SELF);
-            when(builder.schedule()).thenAnswer(ignored -> {
-                tasks.add(task);
-                return mock(ScheduledTask.class);
-            });
-            return builder;
-        });
+                    Runnable task = call.getArgument(1);
+                    Scheduler.TaskBuilder builder = mock(Scheduler.TaskBuilder.class, RETURNS_SELF);
+                    when(builder.schedule()).thenAnswer(ignored -> {
+                                tasks.add(task);
+                                return mock(ScheduledTask.class);
+                            }
+                    );
+                    return builder;
+                }
+        );
         AdmissionQueue queue = new AdmissionQueue(
                 proxy,
                 this,

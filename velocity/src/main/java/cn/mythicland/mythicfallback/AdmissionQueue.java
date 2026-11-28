@@ -27,7 +27,11 @@ final class AdmissionQueue {
     private long nextReleaseNanos = System.nanoTime();
     private boolean closed;
 
-    AdmissionQueue(ProxyServer proxy, Object plugin, FallbackConfig.Admission config) {
+    AdmissionQueue(
+            ProxyServer proxy,
+            Object plugin,
+            FallbackConfig.Admission config
+    ) {
         this.proxy = proxy;
         this.plugin = plugin;
         this.updateConfig(config);

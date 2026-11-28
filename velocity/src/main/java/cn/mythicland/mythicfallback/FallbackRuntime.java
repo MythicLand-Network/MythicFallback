@@ -16,7 +16,9 @@ public final class FallbackRuntime {
     public void load() {
         FallbackConfig config = FallbackConfig.load(this.plugin.dataDirectory(), this.getClass().getClassLoader());
         this.reconnect = new ReconnectService(this.plugin.proxy(), this.plugin, config);
-        this.reconnect.updateMessages(ReconnectMessages.load(this.plugin.dataDirectory(), this.getClass().getClassLoader()));
+        this.reconnect.updateMessages(
+                ReconnectMessages.load(this.plugin.dataDirectory(), this.getClass().getClassLoader())
+        );
         this.listener = new FallbackListener(this.plugin.proxy(), config, this.reconnect);
         this.admission = new AdmissionQueue(this.plugin.proxy(), this.plugin, config.admission());
     }
@@ -31,13 +33,15 @@ public final class FallbackRuntime {
                 .plugin(this.plugin)
                 .build();
         this.plugin.proxy().getCommandManager().register(this.commandMeta,
-                new ReconnectCommand(this.plugin.proxy(), this.reconnect, this::reload));
+                new ReconnectCommand(this.plugin.proxy(), this.reconnect, this::reload)
+        );
         this.reconnect.start();
     }
 
     private synchronized void reload() {
         FallbackConfig config = FallbackConfig.load(this.plugin.dataDirectory(), this.getClass().getClassLoader());
-        ReconnectMessages messages = ReconnectMessages.load(this.plugin.dataDirectory(), this.getClass().getClassLoader());
+        ReconnectMessages messages =
+                ReconnectMessages.load(this.plugin.dataDirectory(), this.getClass().getClassLoader());
         FallbackListener.Settings settings = FallbackListener.settings(this.plugin.proxy(), config);
         this.admission.updateConfig(config.admission());
         this.reconnect.updateConfig(config);

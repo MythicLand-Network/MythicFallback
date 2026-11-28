@@ -40,9 +40,13 @@ class FallbackListenerTest {
         when(this.player.getUniqueId()).thenReturn(UUID.randomUUID());
         when(this.proxy.getServer("Lobby")).thenReturn(Optional.of(this.lobby));
         when(this.proxy.getServer("Login")).thenReturn(Optional.of(this.login));
-        this.listener = new FallbackListener(this.proxy,
+        this.listener = new FallbackListener(
+                this.proxy,
                 new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
-                        new FallbackConfig.Reconnect(true, 5, 10)), this.reconnect);
+                        new FallbackConfig.Reconnect(true, 5, 10)
+                ),
+                this.reconnect
+        );
         this.current(this.game);
     }
 
@@ -50,12 +54,15 @@ class FallbackListenerTest {
     void reloadedFallbackOrderDoesNotChangeAnInProgressFallbackPlan() {
         this.handleKick(this.kick(this.game, null));
         FallbackConfig changed = new FallbackConfig(List.of("Login", "Lobby"), List.of("Login"),
-                new FallbackConfig.Reconnect(true, 5, 10));
+                new FallbackConfig.Reconnect(true, 5, 10)
+        );
         this.listener.updateSettings(FallbackListener.settings(this.proxy, changed));
         when(this.player.getCurrentServer()).thenReturn(Optional.empty());
         KickedFromServerEvent failed = this.kick(this.lobby, null);
         this.handleKick(failed);
-        assertSame(this.login, assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, failed.getResult()).getServer());
+        assertSame(this.login,
+                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, failed.getResult()).getServer()
+        );
     }
 
     @Test
@@ -66,13 +73,15 @@ class FallbackListenerTest {
         verify(this.reconnect).shutdown(this.player, this.game);
         verify(this.reconnect).fallback(this.player, this.lobby);
         assertSame(this.lobby,
-                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, stopped.getResult()).getServer());
+                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, stopped.getResult()).getServer()
+        );
 
         when(this.player.getCurrentServer()).thenReturn(Optional.empty());
         KickedFromServerEvent lobbyFailed = this.kick(this.lobby, null);
         this.handleKick(lobbyFailed);
         assertSame(this.login,
-                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, lobbyFailed.getResult()).getServer());
+                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, lobbyFailed.getResult()).getServer()
+        );
 
         KickedFromServerEvent loginFailed = this.kick(this.login, null);
         this.handleKick(loginFailed);
@@ -86,7 +95,8 @@ class FallbackListenerTest {
         KickedFromServerEvent event = this.kick(this.lobby, Component.text("Server closed"));
         this.handleKick(event);
         assertSame(this.login,
-                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer());
+                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer()
+        );
     }
 
     @Test
@@ -104,9 +114,12 @@ class FallbackListenerTest {
             KickedFromServerEvent event = this.kick(this.game, Component.text(reason));
             event.setResult(KickedFromServerEvent.RedirectPlayer.create(this.login));
             this.handleKick(event);
-            assertEquals(Component.text(reason),
+            assertEquals(
+                    Component.text(reason),
                     assertInstanceOf(KickedFromServerEvent.DisconnectPlayer.class,
-                            event.getResult()).getReasonComponent());
+                            event.getResult()
+                    ).getReasonComponent()
+            );
         }
     }
 
@@ -127,7 +140,8 @@ class FallbackListenerTest {
             KickedFromServerEvent event = this.kick(this.game, reason);
             this.handleKick(event);
             assertSame(this.lobby,
-                    assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer());
+                    assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer()
+            );
         }
         verify(this.reconnect, never()).shutdown(any(), any());
     }
@@ -156,7 +170,8 @@ class FallbackListenerTest {
         KickedFromServerEvent again = this.kick(this.game, null);
         this.handleKick(again);
         assertSame(this.lobby,
-                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, again.getResult()).getServer());
+                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, again.getResult()).getServer()
+        );
 
         this.listener.onDisconnect(new DisconnectEvent(this.player, DisconnectEvent.LoginStatus.SUCCESSFUL_LOGIN));
         when(this.player.getCurrentServer()).thenReturn(Optional.empty());
@@ -168,9 +183,16 @@ class FallbackListenerTest {
 
     @Test
     void invalidServerNameFailsAtStartup() {
-        assertThrows(IllegalArgumentException.class, () -> new FallbackListener(this.proxy,
-                new FallbackConfig(List.of("missing"), List.of("Login"), new FallbackConfig.Reconnect(true, 5, 10)),
-                this.reconnect));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new FallbackListener(
+                        this.proxy,
+                        new FallbackConfig(List.of("missing"), List.of("Login"),
+                                new FallbackConfig.Reconnect(true, 5, 10)
+                        ),
+                        this.reconnect
+                )
+        );
     }
 
     @Test
@@ -181,19 +203,22 @@ class FallbackListenerTest {
         this.notice();
         await(task);
         assertSame(this.lobby,
-                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer());
+                assertInstanceOf(KickedFromServerEvent.RedirectPlayer.class, event.getResult()).getServer()
+        );
     }
 
     @Test
     void clientMessagesAndMalformedPayloadsCannotAuthorizeFallback() {
         ServerConnection connection = this.player.getCurrentServer().orElseThrow();
         PluginMessageEvent forged = new PluginMessageEvent(this.player, connection,
-                FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode());
+                FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode()
+        );
         this.listener.onPluginMessage(forged);
         assertFalse(forged.getResult().isAllowed());
         for (byte[] payload : new byte[][]{new byte[0], {2}, {1, 0}}) {
             PluginMessageEvent invalid = new PluginMessageEvent(connection, this.player,
-                    FallbackListener.SHUTDOWN_CHANNEL, payload);
+                    FallbackListener.SHUTDOWN_CHANNEL, payload
+            );
             this.listener.onPluginMessage(invalid);
             assertFalse(invalid.getResult().isAllowed());
         }
@@ -214,7 +239,8 @@ class FallbackListenerTest {
         when(other.getCurrentServer()).thenReturn(Optional.of(otherConnection));
         KickedFromServerEvent otherKick = new KickedFromServerEvent(other, this.game,
                 Component.text("Server closed"), false,
-                KickedFromServerEvent.DisconnectPlayer.create(Component.empty()));
+                KickedFromServerEvent.DisconnectPlayer.create(Component.empty())
+        );
         this.handleKick(otherKick);
         assertInstanceOf(KickedFromServerEvent.DisconnectPlayer.class, otherKick.getResult());
 
@@ -222,7 +248,9 @@ class FallbackListenerTest {
         this.current(this.game);
         this.listener.onConnected(new ServerConnectedEvent(this.player, this.game, this.game));
         this.listener.onPluginMessage(new PluginMessageEvent(previous, this.player,
-                FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode()));
+                        FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode()
+        )
+        );
         KickedFromServerEvent rejoined = this.kick(this.game, Component.text("Server closed"));
         this.handleKick(rejoined);
         assertInstanceOf(KickedFromServerEvent.DisconnectPlayer.class, rejoined.getResult());
@@ -230,7 +258,8 @@ class FallbackListenerTest {
 
     private void notice() {
         PluginMessageEvent event = new PluginMessageEvent(this.player.getCurrentServer().orElseThrow(), this.player,
-                FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode());
+                FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode()
+        );
         this.listener.onPluginMessage(event);
         assertFalse(event.getResult().isAllowed());
     }
@@ -243,22 +272,24 @@ class FallbackListenerTest {
         if (task == null) return;
         CompletableFuture<Void> completed = new CompletableFuture<>();
         task.execute(new Continuation() {
-            @Override
-            public void resume() {
-                completed.complete(null);
-            }
+                         @Override
+                         public void resume() {
+                             completed.complete(null);
+                         }
 
-            @Override
-            public void resumeWithException(Throwable exception) {
-                completed.completeExceptionally(exception);
-            }
-        });
+                         @Override
+                         public void resumeWithException(Throwable exception) {
+                             completed.completeExceptionally(exception);
+                         }
+                     }
+        );
         completed.orTimeout(3, TimeUnit.SECONDS).join();
     }
 
     private KickedFromServerEvent kick(RegisteredServer server, Component reason) {
         return new KickedFromServerEvent(this.player, server, reason, false,
-                KickedFromServerEvent.DisconnectPlayer.create(Component.text("Disconnected")));
+                KickedFromServerEvent.DisconnectPlayer.create(Component.text("Disconnected"))
+        );
     }
 
     private void current(RegisteredServer server) {

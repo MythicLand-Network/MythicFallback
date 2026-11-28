@@ -40,7 +40,9 @@ public final class FallbackListener {
     static Settings settings(ProxyServer proxy, FallbackConfig config) {
         List<RegisteredServer> servers = config.fallbackServers().stream()
                 .map(name -> proxy.getServer(name).orElseThrow(() ->
-                        new IllegalArgumentException("Unknown fallback-servers entry: " + name)))
+                                new IllegalArgumentException("Unknown fallback-servers entry: " + name)
+                )
+                )
                 .toList();
         for (String name : config.excludedServers()) {
             if (proxy.getServer(name).isEmpty()) {
@@ -89,12 +91,14 @@ public final class FallbackListener {
         ShutdownConfirmation confirmation = this.confirmation(current);
         return EventTask.resumeWhenComplete(confirmation.received().completeOnTimeout(false, 1, TimeUnit.SECONDS)
                 .thenAccept(received -> {
-                    this.shutdowns.remove(playerId, confirmation);
-                    if (received && player.getCurrentServer().orElse(null) == current) {
-                        if (next == null) this.reconnect.shutdown(player, event.getServer());
-                        this.redirect(event, next);
-                    } else this.disconnect(event);
-                }));
+                            this.shutdowns.remove(playerId, confirmation);
+                            if (received && player.getCurrentServer().orElse(null) == current) {
+                                if (next == null) this.reconnect.shutdown(player, event.getServer());
+                                this.redirect(event, next);
+                            } else this.disconnect(event);
+                        }
+                )
+        );
     }
 
     @Subscribe(order = PostOrder.FIRST)
@@ -109,9 +113,12 @@ public final class FallbackListener {
     }
 
     private ShutdownConfirmation confirmation(ServerConnection connection) {
-        return this.shutdowns.compute(connection.getPlayer().getUniqueId(), (playerId, previous) ->
-                previous != null && previous.connection() == connection ? previous
-                        : new ShutdownConfirmation(connection, new CompletableFuture<>()));
+        return this.shutdowns.compute(
+                connection.getPlayer().getUniqueId(),
+                (playerId, previous) ->
+                        previous != null && previous.connection() == connection ? previous
+                                : new ShutdownConfirmation(connection, new CompletableFuture<>())
+        );
     }
 
     private void redirect(KickedFromServerEvent event, FallbackPlan next) {
@@ -138,7 +145,9 @@ public final class FallbackListener {
         this.reconnect.cancel(event.getPlayer());
         this.nextServers.remove(event.getPlayer().getUniqueId());
         event.setResult(KickedFromServerEvent.DisconnectPlayer.create(event.getServerKickReason()
-                .orElse(Component.translatable("velocity.error.internal-server-connection-error"))));
+                        .orElse(Component.translatable("velocity.error.internal-server-connection-error"))
+        )
+        );
     }
 
     @Subscribe
@@ -166,7 +175,9 @@ public final class FallbackListener {
     private record ShutdownConfirmation(ServerConnection connection, CompletableFuture<Boolean> received) {
     }
 
-    record Settings(FallbackConfig config, List<RegisteredServer> servers) {}
+    record Settings(FallbackConfig config, List<RegisteredServer> servers) {
+    }
 
-    private record FallbackPlan(List<RegisteredServer> servers, int index) {}
+    private record FallbackPlan(List<RegisteredServer> servers, int index) {
+    }
 }

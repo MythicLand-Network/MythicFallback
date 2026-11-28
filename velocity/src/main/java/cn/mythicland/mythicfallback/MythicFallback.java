@@ -23,7 +23,11 @@ public final class MythicFallback {
     private RuntimeBootstrap runtime;
 
     @Inject
-    public MythicFallback(ProxyServer proxy, Logger logger, @DataDirectory Path dataDirectory) {
+    public MythicFallback(
+            ProxyServer proxy,
+            Logger logger,
+            @DataDirectory Path dataDirectory
+    ) {
         this.proxy = proxy;
         this.logger = logger;
         this.dataDirectory = dataDirectory;
@@ -36,8 +40,10 @@ public final class MythicFallback {
                 .libraries(this.dataDirectory, "META-INF/mythicfallback-libraries.properties", Set.of("velocity"))
                 .loggers(this.logger::info, this.logger::warn)
                 .classLoading(FrameworkRuntimeClassLoading.velocity(
-                        List.of("cn.mythicland.mythicfallback.", "org.yaml.snakeyaml."),
-                        List.of(MythicFallback.class.getName())))
+                                List.of("cn.mythicland.mythicfallback.", "org.yaml.snakeyaml."),
+                                List.of(MythicFallback.class.getName())
+                )
+                )
                 .build();
         this.runtime.load();
         this.runtime.enable();

@@ -44,7 +44,8 @@ public record FallbackConfig(
                         config.intValue("reconnect.check-seconds", 5), config.intValue("reconnect.wait-seconds", 10)
                 ),
                 new Admission(
-                        config.booleanValue("admission.enabled", false) ? config.stringList("admission.servers") : List.of(),
+                        config.booleanValue("admission.enabled", false) ? config.stringList("admission.servers") :
+                                List.of(),
                         config.intValue("admission.batch-size", DEFAULT_ADMISSION_BATCH_SIZE),
                         config.intValue("admission.interval-millis", DEFAULT_ADMISSION_INTERVAL_MILLIS)
                 )

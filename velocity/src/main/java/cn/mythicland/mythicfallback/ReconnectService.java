@@ -48,7 +48,8 @@ public final class ReconnectService {
     public synchronized void updateConfig(FallbackConfig config) {
         FallbackConfig.Reconnect previous = this.config.reconnect();
         this.config = config;
-        if (previous.enabled() != config.reconnect().enabled() || previous.checkSeconds() != config.reconnect().checkSeconds()) {
+        if (previous.enabled() != config.reconnect().enabled() ||
+                previous.checkSeconds() != config.reconnect().checkSeconds()) {
             if (this.pollTask != null) this.pollTask.cancel();
             this.pollTask = null;
             this.start();
@@ -133,7 +134,9 @@ public final class ReconnectService {
         if (request == null) return;
         if (request.connecting && request.connectEvent != null && request.origin.equals(event.getServer())
                 && event.getPreviousServer().filter(request.waiting.getServer()::equals).isPresent()) {
-            request.player.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(this.messages.connected()));
+            request.player.sendMessage(
+                    LegacyComponentSerializer.legacyAmpersand().deserialize(this.messages.connected())
+            );
         }
         if (request.waiting != null || !event.getServer().equals(request.destination)) {
             this.cancel(event.getPlayer());
@@ -161,7 +164,8 @@ public final class ReconnectService {
 
     public synchronized boolean accept(Player player, String token) {
         ReturnRequest request = this.request(player);
-        if (request == null || !request.token.equals(token) || request.transferTask == null || request.consented) return false;
+        if (request == null || !request.token.equals(token) || request.transferTask == null || request.consented)
+            return false;
         if (!this.isWaiting(request)) return false;
         request.transferTask.cancel();
         this.accept(request);
@@ -196,17 +200,19 @@ public final class ReconnectService {
             servers.computeIfAbsent(request.origin, ignored -> new ArrayList<>()).add(request);
         }
         servers.forEach((server, waiting) -> {
-            if (!this.probing.add(server)) return;
-            server.ping().orTimeout(this.config.reconnect().checkSeconds(), TimeUnit.SECONDS)
-                    .whenComplete((ping, failure) -> this.probed(server, waiting, failure == null));
-        });
+                    if (!this.probing.add(server)) return;
+                    server.ping().orTimeout(this.config.reconnect().checkSeconds(), TimeUnit.SECONDS)
+                            .whenComplete((ping, failure) -> this.probed(server, waiting, failure == null));
+                }
+        );
     }
 
     private synchronized void probed(RegisteredServer server, List<ReturnRequest> waiting, boolean available) {
         this.probing.remove(server);
         if (this.closed) return;
         for (ReturnRequest request : waiting) {
-            if (!this.isWaiting(request) || request.consented || request.transferTask != null || request.connecting) continue;
+            if (!this.isWaiting(request) || request.consented || request.transferTask != null || request.connecting)
+                continue;
             if (!available) {
                 request.successfulPings = 0;
                 continue;
@@ -286,17 +292,25 @@ public final class ReconnectService {
                 || result.getStatus() == ConnectionRequestBuilder.Status.CONNECTION_IN_PROGRESS) {
             ComponentLike server = Argument.string("server", request.origin.getServerInfo().getName());
             if (failure != null) {
-                request.player.sendMessage(Component.translatable("velocity.error.connecting-server-error", NamedTextColor.RED, server));
+                request.player.sendMessage(
+                        Component.translatable("velocity.error.connecting-server-error", NamedTextColor.RED, server)
+                );
             } else if (result.getStatus() == ConnectionRequestBuilder.Status.SERVER_DISCONNECTED) {
                 Component reason = result.getReasonComponent()
                         .orElse(Component.translatable("velocity.error.internal-server-connection-error"));
-                request.player.sendMessage(Component.translatable("velocity.error.cant-connect", NamedTextColor.RED, server, reason));
+                request.player.sendMessage(
+                        Component.translatable("velocity.error.cant-connect", NamedTextColor.RED, server, reason)
+                );
             } else {
-                request.player.sendMessage(Component.translatable("velocity.error.already-connecting", NamedTextColor.RED));
+                request.player.sendMessage(
+                        Component.translatable("velocity.error.already-connecting", NamedTextColor.RED)
+                );
             }
             if (request.attempts >= 3) {
                 this.cancel(request.player);
-                request.player.sendMessage(LegacyComponentSerializer.legacyAmpersand().deserialize(this.messages.reconnectRejected()));
+                request.player.sendMessage(
+                        LegacyComponentSerializer.legacyAmpersand().deserialize(this.messages.reconnectRejected())
+                );
             } else {
                 request.transferTask = this.proxy.getScheduler().buildTask(this.plugin, () -> this.retry(request))
                         .delay(this.config.reconnect().checkSeconds(), TimeUnit.SECONDS).schedule();
@@ -319,7 +333,8 @@ public final class ReconnectService {
     private boolean isWaiting(ReturnRequest request) {
         return !this.closed && this.request(request.player) == request && request.waiting != null
                 && request.player.isActive() && request.player.getCurrentServer().orElse(null) == request.waiting
-                && (request.manual || this.config.isWaitingServer(request.waiting.getServer().getServerInfo().getName()));
+                &&
+                (request.manual || this.config.isWaitingServer(request.waiting.getServer().getServerInfo().getName()));
     }
 
     public synchronized void close() {
