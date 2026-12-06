@@ -125,12 +125,12 @@ class ReconnectServiceTest {
         assertEquals(1, this.scheduled.size());
         this.service.updateConfig(new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
                         new FallbackConfig.Reconnect(true, 9, 10)
-        )
+                )
         );
         assertEquals(2, this.scheduled.size());
         this.service.updateConfig(new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
                         new FallbackConfig.Reconnect(false, 9, 10)
-        )
+                )
         );
         assertEquals(2, this.scheduled.size());
         this.current = this.connectionTo(this.game);
@@ -146,14 +146,14 @@ class ReconnectServiceTest {
         this.service.updateMessages(new ReconnectMessages(List.of("{seconds}", "{accept} {reject}"),
                         original.acceptText(), original.acceptHover(), original.rejectText(), original.rejectHover(),
                         original.connecting(), original.connected(), original.requestRejected(), original.reconnectRejected()
-        )
+                )
         );
         this.current = this.connectionTo(this.lobby);
         assertTrue(this.service.send(this.player, this.game));
         String token = this.button("reject").clickEvent().value().split(" ")[2];
         this.service.updateConfig(new FallbackConfig(List.of("Lobby", "Login"), List.of("Login"),
                         new FallbackConfig.Reconnect(true, 5, 25)
-        )
+                )
         );
         assertTrue(this.service.reject(this.player, token));
         assertTrue(this.service.send(this.player, this.game));
@@ -280,7 +280,7 @@ class ReconnectServiceTest {
         verify(this.current).sendPluginMessage(
                 eq(com.velocitypowered.api.proxy.messages.MinecraftChannelIdentifier.from(
                                 TransferNotification.CHANNEL
-                )
+                        )
                 ),
                 org.mockito.ArgumentMatchers.<byte[]>argThat(data -> java.util.Arrays.equals(data, new byte[]{1}))
         );

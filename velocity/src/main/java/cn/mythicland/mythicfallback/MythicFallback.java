@@ -42,7 +42,7 @@ public final class MythicFallback {
                 .classLoading(FrameworkRuntimeClassLoading.velocity(
                                 List.of("cn.mythicland.mythicfallback.", "org.yaml.snakeyaml."),
                                 List.of(MythicFallback.class.getName())
-                )
+                        )
                 )
                 .build();
         this.runtime.load();

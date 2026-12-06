@@ -249,7 +249,7 @@ class FallbackListenerTest {
         this.listener.onConnected(new ServerConnectedEvent(this.player, this.game, this.game));
         this.listener.onPluginMessage(new PluginMessageEvent(previous, this.player,
                         FallbackListener.SHUTDOWN_CHANNEL, ServerShutdownNotice.encode()
-        )
+                )
         );
         KickedFromServerEvent rejoined = this.kick(this.game, Component.text("Server closed"));
         this.handleKick(rejoined);

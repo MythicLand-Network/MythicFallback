@@ -41,7 +41,7 @@ public final class FallbackListener {
         List<RegisteredServer> servers = config.fallbackServers().stream()
                 .map(name -> proxy.getServer(name).orElseThrow(() ->
                                 new IllegalArgumentException("Unknown fallback-servers entry: " + name)
-                )
+                        )
                 )
                 .toList();
         for (String name : config.excludedServers()) {
@@ -146,7 +146,7 @@ public final class FallbackListener {
         this.nextServers.remove(event.getPlayer().getUniqueId());
         event.setResult(KickedFromServerEvent.DisconnectPlayer.create(event.getServerKickReason()
                         .orElse(Component.translatable("velocity.error.internal-server-connection-error"))
-        )
+                )
         );
     }
 
